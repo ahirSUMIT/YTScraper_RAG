@@ -1,0 +1,32 @@
+# Environment
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Project data
+data/audio/
+data/transcripts/
+data/chunks/
+data/metadata/
+data/chroma/
+
+# Local CUDA libraries
+cuda_libs/
+
+# Streamlit
+.streamlit/
+
+# OS / IDE
+.vscode/
+.idea/
+*.log
+
+# Temporary files
+*.tmp
+*.bak
