@@ -40,21 +40,15 @@ class Reranker:
             pairs
         )
 
+        indexed_documents = list(enumerate(documents))
+
         ranked = sorted(
-            zip(documents, scores),
+            zip(indexed_documents, scores),
             key=lambda x: float(x[1]),
             reverse=True,
         )
 
         results = []
-
-        for document, score in ranked[:top_k]:
-
-            results.append(
-                {
-                    "document": document,
-                    "score": float(score),
-                }
-            )
-
+        for (index, document), score in ranked[:top_k]:
+            results.append({"index": index, "document": document, "score": float(score)})
         return results

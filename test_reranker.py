@@ -76,9 +76,7 @@ def main():
         score = result["score"]
 
         # Find original metadata
-        original_index = documents.index(
-            document
-        )
+        original_index = result["index"]
 
         metadata = metadatas[
             original_index

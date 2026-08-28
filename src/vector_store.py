@@ -24,6 +24,7 @@ class VectorStore:
         self.collection = self.client.get_or_create_collection(
             name=COLLECTION_NAME,
             metadata={
+                "hnsw:space": "cosine",
                 "description": "Timestamp-aware YouTube RAG chunks"
             },
         )
@@ -99,3 +100,16 @@ class VectorStore:
             }
 
         return self.collection.query(**query_kwargs)
+
+    def get_all_chunks(self, video_id: str | None = None) -> tuple[list[str], list[dict]]:
+        """
+        Fetch every chunk (document + metadata) in scope, with no similarity
+        search involved -- this is what lets BM25 build a real full-corpus
+        index instead of just re-scoring whatever semantic search already found.
+        """
+        query_kwargs = {}
+        if video_id:
+            query_kwargs["where"] = {"video_id": video_id}
+
+        result = self.collection.get(**query_kwargs)
+        return result["documents"], result["metadatas"]

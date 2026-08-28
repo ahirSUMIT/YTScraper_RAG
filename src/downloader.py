@@ -9,18 +9,21 @@ METADATA_DIR = Path("data/metadata")
 
 
 def download_audio(video_url: str, video_id: str) -> dict:
-    """
-    Download audio for a single YouTube video
-    and save its metadata.
-    """
-
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     METADATA_DIR.mkdir(parents=True, exist_ok=True)
+
+    existing_audio = [p for p in AUDIO_DIR.glob(f"{video_id}.*") if p.suffix.lower() != ".json"]
+    metadata_path = METADATA_DIR / f"{video_id}.json"
+
+    if existing_audio and metadata_path.exists():
+        print(f"\nAudio already downloaded for: {video_id}, skipping.")
+        with open(metadata_path, "r", encoding="utf-8") as file:
+            return json.load(file)
 
     output_template = str(AUDIO_DIR / f"{video_id}.%(ext)s")
 
     options = {
-        "format": "bestaudio/best",
+        "format": "bestaudio[abr<=128]/bestaudio/best",
         "outtmpl": output_template,
         "noplaylist": True,
         "quiet": False,

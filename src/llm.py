@@ -56,26 +56,18 @@ Transcript:
 
         context = "\n".join(context_parts)
 
-        prompt = f"""
-        You are a YouTube RAG assistant.
+        system_prompt = """You are a YouTube RAG assistant.
 
-        Your job is to answer the user's question using the
-        retrieved transcript context.
+        Your job is to answer the user's question using the retrieved transcript context.
 
         IMPORTANT:
-
         - Use the retrieved context as the primary source.
-        - The transcript may contain speech-to-text errors,
-        misspellings, broken words, or mixed languages.
-        - If a person's name, technical term, or concept appears
-        clearly in the transcript, use nearby context to determine
-        what the video says about it.
-        - You may make a reasonable contextual inference when the
-        relationship is clearly supported by the retrieved text.
+        - The transcript may contain speech-to-text errors, misspellings, broken words, or mixed languages.
+        - If a person's name, technical term, or concept appears clearly in the transcript, use nearby context to determine what the video says about it.
+        - You may make a reasonable contextual inference when the relationship is clearly supported by the retrieved text.
         - Do NOT introduce unrelated outside facts.
         - Do NOT invent details that are not supported by the context.
-        - If the context genuinely provides no useful information,
-        say that the information was not found.
+        - If the context genuinely provides no useful information, say that the information was not found.
 
         For questions such as "Who is X?", look for:
         - X's role
@@ -84,22 +76,19 @@ Transcript:
         - what the video says X did
         - concepts or projects directly associated with X
 
-        USER QUESTION:
+        Answer clearly and concisely."""
+
+        user_prompt = f"""USER QUESTION:
         {question}
 
         RETRIEVED TRANSCRIPT CONTEXT:
-        {context}
-
-        Answer clearly and concisely.
-        """
+        {context}"""
 
         response = self.client.chat.completions.create(
             model=MODEL_NAME,
             messages=[
-                {
-                    "role": "user",
-                    "content": prompt,
-                }
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
             ],
             temperature=0.2,
         )

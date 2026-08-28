@@ -76,8 +76,8 @@ def main():
         )
 
         print(
-            f"   Distance: "
-            f"{source['distance']:.4f}"
+            f"   Relevance score: "
+            f"{source.get('reranker_score', 0):.4f}"
         )
 
 

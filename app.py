@@ -5,6 +5,20 @@ from src.pipeline import YouTubeRAGPipeline
 from src.retriever import Retriever
 from src.llm import LLM
 
+@st.cache_resource
+def get_pipeline():
+    return YouTubeRAGPipeline()
+
+
+@st.cache_resource
+def get_retriever():
+    return Retriever()
+
+
+@st.cache_resource
+def get_llm():
+    return LLM()
+
 
 # --------------------------------------------------
 # Page configuration
@@ -85,7 +99,7 @@ if st.button(
                     "Processing video..."
                 ):
 
-                    pipeline = YouTubeRAGPipeline()
+                    pipeline = get_pipeline()
 
                     result = pipeline.process_video(
                         video_url=info["url"],
@@ -142,7 +156,7 @@ if st.button(
 
                 total = len(videos)
 
-                pipeline = YouTubeRAGPipeline()
+                pipeline = get_pipeline()
 
                 for index, video_info in enumerate(
                     videos
@@ -296,10 +310,7 @@ with st.sidebar:
     st.code("ChromaDB")
 
     st.write("**Retriever**")
-    st.code("Hybrid: Semantic + BM25")
-
-    st.write("**Distance Threshold**")
-    st.code("1.93")
+    st.code("Hybrid: Semantic + BM25 + CrossEncoder rerank")
 
 
 # --------------------------------------------------
@@ -350,7 +361,7 @@ if st.button(
             with st.spinner(
                 "Searching the selected video..."
             ):
-                retriever = Retriever()
+                retriever = get_retriever()
                 if retrieval_mode == "Selected Video":
 
                     video_id = (
@@ -397,7 +408,7 @@ if st.button(
                     "Generating answer..."
                 ):
 
-                    llm = LLM()
+                    llm = get_llm()
 
                     answer = llm.generate_answer(
                         question=question.strip(),
@@ -441,9 +452,11 @@ if st.button(
                     )
 
                     st.caption(
-                        f"Retrieval distance: "
-                        f"{source['distance']:.4f}"
+                        f"Relevance score: "
+                        f"{source.get('reranker_score', 0):.4f}"
                     )
+                    with st.expander("Show retrieved text"):
+                        st.write(source["text"])                  
 
                     st.divider()
 

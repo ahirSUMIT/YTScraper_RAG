@@ -11,6 +11,9 @@ from src.youtube import inspect_youtube_url
 AUDIO_DIR = Path("data/audio")
 TRANSCRIPT_DIR = Path("data/transcripts")
 
+WHISPER_MODEL_SIZE = "medium"
+WHISPER_DEVICE = "cuda"
+WHISPER_COMPUTE_TYPE = "float16"
 
 class YouTubeRAGPipeline:
 
@@ -20,14 +23,15 @@ class YouTubeRAGPipeline:
 
     def is_video_processed(self, video_id: str) -> bool:
         """
-        Check whether this video has already been processed.
+        Check whether this video has already been fully indexed.
+        Checks the vector store directly, since that's the actual
+        source of truth for "can this be searched right now" —
+        not just an earlier, cheaper artifact.
         """
-
-        transcript_path = (
-            TRANSCRIPT_DIR / f"{video_id}.json"
+        existing = self.vector_store.collection.get(
+            where={"video_id": video_id}, limit=1
         )
-
-        return transcript_path.exists()
+        return len(existing["ids"]) > 0
 
     def process_video(
         self,
@@ -89,20 +93,18 @@ class YouTubeRAGPipeline:
                     "and embedding."
                 )
 
+                audio_files = [
+                    path for path in AUDIO_DIR.glob(f"{video_id}.*")
+                    if path.suffix.lower() != ".json"
+                ]
+                audio_path = str(audio_files[0]) if audio_files else None
+
                 return {
                     "video_id": video_id,
-                    "title": metadata.get(
-                        "title",
-                        "Unknown",
-                    ),
+                    "title": metadata.get("title", "Unknown"),
                     "chunks": len(chunks),
-                    "audio_path": str(
-                        AUDIO_DIR / f"{video_id}.webm"
-                    ),
-                    "transcript_path": str(
-                        TRANSCRIPT_DIR
-                        / f"{video_id}.json"
-                    ),
+                    "audio_path": audio_path,
+                    "transcript_path": str(TRANSCRIPT_DIR / f"{video_id}.json"),
                     "already_processed": True,
                 }
 
@@ -151,7 +153,9 @@ class YouTubeRAGPipeline:
         transcribe_audio(
             audio_path=str(audio_path),
             video_id=video_id,
-            model_size="small",
+            model_size=WHISPER_MODEL_SIZE,
+            device=WHISPER_DEVICE,
+            compute_type=WHISPER_COMPUTE_TYPE,
         )
 
         transcript_path = (

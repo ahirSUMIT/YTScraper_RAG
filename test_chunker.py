@@ -1,7 +1,7 @@
 from src.chunker import create_chunks
 
 
-TRANSCRIPT_PATH = "data/transcripts/SkAuyWNOeaQ_fixed.json"
+TRANSCRIPT_PATH = "data/transcripts/SkAuyWNOeaQ.json"
 VIDEO_ID = "SkAuyWNOeaQ"
 
 

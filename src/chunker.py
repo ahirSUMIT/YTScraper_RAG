@@ -79,8 +79,7 @@ def create_chunks(transcript_path: str, video_id: str) -> list[dict]:
             ):
 
                 chunk_text = " ".join(
-                    item["text"]
-                    for item in current_segments
+                    item["text"].strip() for item in current_segments
                 ).strip()
 
                 chunks.append(
